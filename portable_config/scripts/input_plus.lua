@@ -51,15 +51,8 @@ if incompat_check(mpv_ver_curr, min_major, min_minor, min_patch) then
 	return
 end
 
-local function round(n)
+function round(n)
 	return n + (2^52 + 2^51) - (2^52 + 2^51)
-end
-
-local function ass_escape(s)
-	s = s:gsub("\\", "\\\\")
-	s = s:gsub("{", "\\{")
-	s = s:gsub("}", "\\}")
-	return s
 end
 
 
@@ -84,23 +77,7 @@ local prop_tmp = ""
 
 local osm = mp.create_osd_overlay("ass-events")
 local osm_showing = false
-local osm_timer = nil
 local style_generic = "{\\rDefault\\fnConsolas\\fs20\\blur1\\bord2\\1c&HFFFFFF\\3c&H000000}"
-
-local oskn_active = false
-local oskn_overlay = mp.create_osd_overlay("ass-events")
-oskn_overlay.res_x = 1280
-oskn_overlay.res_y = 720
-local oskn_hide_timer = nil
-local oskn_section = "show-keyname"
-local oskn_ignore_keys = { CLOSE_WIN = true, MOUSE_ENTER = true, MOUSE_LEAVE = true, MOUSE_MOVE = true }
-local oskn_nav_keys = { UP = true, DOWN = true, LEFT = true, RIGHT = true,
-	HOME = true, END = true, PGUP = true, PGDWN = true}
-local oskn_special_keys = { ESC = true, TAB = true, ENTER = true, BS = true,
-	DEL = true, INS = true, SPACE = true, PRINT = true, IDEOGRAPHIC_SPACE = true }
-local oskn_combo_color = "&H9E4A00&" -- 修饰符前缀：深蓝
-local oskn_hint = ""
-local oskn_replay_cmds = { down = "keydown", up = "keyup", press = "keypress", ["repeat"] = "keypress" }
 
 local marked_aid_A = nil
 local marked_aid_B = nil
@@ -109,7 +86,6 @@ local merged_aid = false
 
 local ostime_msg = mp.create_osd_overlay("ass-events")
 local ostime_showing = false
-local ostime_timer = nil
 local ostime_style = "{\\rDefault\\fnmpv-osd-symbols\\fs30\\bord2\\an9\\alpha&H80\\1c&H01DBF1\\3c&H000000}"
 
 local osd_hack = mp.create_osd_overlay("ass-events")
@@ -144,7 +120,7 @@ local show_page = 0
 -- 函数设定
 --
 
-local function adevicelist_pre(start)
+function adevicelist_pre(start)
 	mp.set_property("audio-device", adevicelist[start].name)
 	adevicelist[start].description = "■ " .. adevicelist[start].description
 	local adevice_content = tostring("音频输出设备：\n")
@@ -158,7 +134,7 @@ local function adevicelist_pre(start)
 	end
 	mp.osd_message(adevice_content, 2)
 end
-local function adevicelist_pass(start, fin, step)
+function adevicelist_pass(start, fin, step)
 	while start ~= fin + step do
 		if string.find(mp.get_property_native("audio-device"), adevicelist[start].name, 1, true) then
 			while true do
@@ -177,7 +153,7 @@ local function adevicelist_pass(start, fin, step)
 		start = start + step
 	end
 end
-local function adevicelist_fin(start, fin, step, dynamic)
+function adevicelist_fin(start, fin, step, dynamic)
 	if dynamic then
 		target_ao = ""
 	else
@@ -187,7 +163,7 @@ local function adevicelist_fin(start, fin, step, dynamic)
 end
 
 
-local function chap_skip_check(_, value)
+function chap_skip_check(_, value)
 	if not value then
 		return
 	end
@@ -198,7 +174,7 @@ local function chap_skip_check(_, value)
 		end
 	end
 end
-local function chap_skip_toggle()
+function chap_skip_toggle()
 	if chap_skip then
 		mp.unobserve_property(chap_skip_check)
 		chap_skip = false
@@ -210,7 +186,7 @@ local function chap_skip_toggle()
 	mp.osd_message("[input_plus] " .. "已启用跳过片头片尾", 1)
 end
 
-local function chapter_seek_force(step, nat, uosc)
+function chapter_seek_force(step, nat, uosc)
 	if tonumber(step) >= 0 then
 		step = 1
 	else
@@ -235,6 +211,7 @@ local function chapter_seek_force(step, nat, uosc)
 					return
 				else
 					local chapter_act2 = mp.get_property_number("chapters", 0) - 1
+					print(chapter_act2)
 					if chapter_act2 <= 0 then
 						return
 					else
@@ -255,7 +232,7 @@ local function chapter_seek_force(step, nat, uosc)
 end
 
 
-local function cycle_cmds(...)
+function cycle_cmds(...)
 	local cmds_list = {...}
 	local cur_cmd = table.concat(cmds_list, "|")
 	cmds_sqnum[cur_cmd] = (cmds_sqnum[cur_cmd] or 0) % #cmds_list + 1
@@ -263,7 +240,7 @@ local function cycle_cmds(...)
 end
 
 
-local function import_via_dialog(config)
+function import_via_dialog(config)
 	if plat ~= "windows" then
 		return
 	end
@@ -282,7 +259,7 @@ local function import_via_dialog(config)
 		config.handler(res.stdout)
 	end
 end
-local function get_file_dialog_ps(multiselect)
+function get_file_dialog_ps(multiselect)
 	return string.format([[& {
 		Trap { Write-Error -ErrorRecord $_; Exit 1 }
 		Add-Type -AssemblyName PresentationFramework
@@ -366,7 +343,7 @@ local import_configs = {
 		end
 	}
 }
-local function import_files(iso)
+function import_files(iso)
 	if plat ~= "windows" then
 		return
 	end
@@ -380,23 +357,23 @@ local function import_files(iso)
 		import_via_dialog(config)
 	end
 end
-local function import_url()
+function import_url()
 	import_via_dialog(import_configs.url)
 end
-local function import_append_aid()
+function import_append_aid()
 	import_via_dialog(import_configs.audio)
 end
-local function import_append_sid()
+function import_append_sid()
 	import_via_dialog(import_configs.subtitle)
 end
 
 
-local function info_get()
+function info_get()
 	local conf_dir = mp.get_property_bool("config") and mp.command_native({"expand-path", "~~/"}) or "no"
 	local osd_dims = mp.get_property_native("osd-dimensions")
 	local w_s, h_s = osd_dims["w"] - osd_dims["ml"] - osd_dims["mr"], osd_dims["h"] - osd_dims["mt"] - osd_dims["mb"]
 	local cur_name = mp.get_property_osd("media-title") or mp.get_property_osd("filename")
-	local vid_params = mp.get_property_native("video-params") or {}
+	local vid_params = mp.get_property_native("video-params") or "..."
 	local w_raw, h_raw, pix_fmt, color_lv = vid_params["w"] or 0, vid_params["h"] or 0, vid_params["hw-pixelformat"] or vid_params["pixelformat"] or "...", vid_params["colorlevels"] or "..."
 	local fps_o, fps_t = string.format("%0.3f", mp.get_property_number("container-fps", 0)), string.format("%0.3f", mp.get_property_number("estimated-vf-fps", 0))
 	local bitrateV, bitrateA = mp.get_property_number("video-bitrate", 0) / 1000, mp.get_property_number("audio-bitrate", 0) / 1000
@@ -425,7 +402,7 @@ local function info_get()
 	)
 	return tostring(txt)
 end
-local function info_toggle()
+function info_toggle()
 	if osm_showing then
 		osm:remove()
 		osm_timer:kill()
@@ -446,192 +423,7 @@ local function info_toggle()
 end
 
 
-local function oskn_get_color(name)
-	if name:match("^F%d+$") then return "&H7A2E80&" end      -- 功能键：紫色
-	if name:match("^KP") then return "&H7A2E80&" end         -- 小键盘：紫色
-	if oskn_nav_keys[name] then return "&H2E8B00&" end       -- 导航键：深绿
-	if name:match("^MBTN") or name:match("^MOUSE_BTN")
-		or name:match("^WHEEL_") or name:match("^AXIS_") then
-		return "&H998800&"                                   -- 鼠标：深青
-	end
-	if name:match("^GAMEPAD_") then return "&H2E6B8B&" end   -- 手柄：深黄
-	if name:match("^TABLET_") then return "&H2E6B8B&" end    -- 数位板：深黄
-	if name:match("^XF86_") then return "&H6B238E&" end      -- 多媒体（废弃）：深紫
-	if oskn_special_keys[name] then return "&H0048B8&" end   -- 特殊键：深橙
-	-- 多媒体/遥控器键（全大写且无下划线前缀已被上方匹配）
-	if name:match("^%u[%u_]+$") and #name > 2 and name ~= "SHARP" then
-		return "&H6B238E&"                                   -- 多媒体键：深紫
-	end
-	return "&H333333&"                                       -- 常规字符：深灰
-end
-local function oskn_rounded_rect(w, h, r)
-	local c = 0.5519 * r
-	return table.concat({
-		string.format("m %d 0", r),
-		string.format("l %d 0", w - r),
-		string.format("b %d 0 %d %d %d %d", w - r + c, w, r - c, w, r),
-		string.format("l %d %d", w, h - r),
-		string.format("b %d %d %d %d %d %d", w, h - r + c, w - r + c, h, w - r, h),
-		string.format("l %d %d", r, h),
-		string.format("b %d %d 0 %d 0 %d", r - c, h, h - r + c, h - r),
-		string.format("l 0 %d", r),
-		string.format("b 0 %d %d 0 %d 0", r - c, r - c, r),
-	}, " ")
-end
--- 拆分组合键的修饰符前缀和基础键
-local function oskn_split_combo(name)
-	local mods, base = name:match("^(.*%+)([^+]+)$")
-	if mods and (mods:find("Ctrl%+") or mods:find("Alt%+")
-		or mods:find("Shift%+") or mods:find("Meta%+")) then
-		return mods, base
-	end
-	return nil, name
-end
-local function oskn_find_toggle_keys()
-	local keys = {}
-	local seen = {}
-	local bindings = mp.get_property_native("input-bindings", {})
-	for _, b in ipairs(bindings) do
-		if b.cmd and b.cmd:find("input_test_toggle") and not seen[b.key] then
-			seen[b.key] = true
-			keys[#keys + 1] = b.key
-		end
-	end
-	return keys
-end
-local function oskn_show(name)
-	if oskn_hide_timer then
-		oskn_hide_timer:kill()
-	end
-
-	local mods, base = oskn_split_combo(name)
-	local base_color = oskn_get_color(base)
-
-	local escaped_text
-	if mods then
-		escaped_text = "{\\1c" .. oskn_combo_color .. "}" .. ass_escape(mods) .. "{\\1c" .. base_color .. "}" .. ass_escape(base)
-	else
-		escaped_text = "{\\1c" .. base_color .. "}" .. ass_escape(name)
-	end
-
-	local fs = 64
-	local char_count = #name
-	local text_w = math.max(char_count * fs * 0.55, fs)
-	local pad_x, pad_y = 36, 18
-	local w = text_w + pad_x * 2
-	local h = fs + pad_y * 2
-	local r = 16
-
-	local cx, cy = oskn_overlay.res_x / 2, oskn_overlay.res_y / 2
-
-	local bg = string.format(
-		"{\\rDefault\\an5\\pos(%d,%d)\\p1\\1c&HE8E8E8&\\1a&H18&\\bord0\\shad0}%s",
-		cx, cy, oskn_rounded_rect(w, h, r)
-	)
-	local txt = string.format(
-		"{\\rDefault\\an5\\pos(%d,%d)\\fs%d\\b1\\bord0\\shad0}%s",
-		cx, cy, fs, escaped_text
-	)
-
-	oskn_overlay.data = oskn_hint .. "\n" .. bg .. "\n" .. txt
-	oskn_overlay:update()
-
-	oskn_hide_timer = mp.add_timeout(2, function()
-		oskn_overlay.data = oskn_hint
-		oskn_overlay:update()
-		oskn_hide_timer = nil
-	end)
-end
-local function oskn_deactivate()
-	mp.input_disable_section(oskn_section)
-	mp.input_define_section(oskn_section, "")
-	mp.remove_key_binding("oskn-handler")
-
-	if oskn_hide_timer then
-		oskn_hide_timer:kill()
-		oskn_hide_timer = nil
-	end
-	oskn_overlay:remove()
-end
-local function oskn_on_key(info)
-	local name = info.key_name or info.key_text or "?"
-
-	-- ESC 作为回退备用按键
-	if name == "ESC" and (info.event == "down" or info.event == "press") then
-		oskn_active = false
-		oskn_deactivate()
-		return
-	end
-
-	-- 黑名单按键：不显示且到达原有绑定
-	if oskn_ignore_keys[name] then
-		local cmd = oskn_replay_cmds[info.event]
-		if cmd and name then
-			mp.input_disable_section(oskn_section)
-			mp.commandv(cmd, name)
-			mp.add_timeout(0, function()
-				if oskn_active then
-					mp.input_enable_section(oskn_section, "exclusive")
-				end
-			end)
-		end
-		return
-	end
-
-	if (info.event == "down" or info.event == "press") then
-		oskn_show(name)
-	end
-end
-local function oskn_build_section()
-	local sn = mp.get_script_name()
-	local toggle_keys = oskn_find_toggle_keys()
-	local lines = {
-		"any_unicode script-binding " .. sn .. "/oskn-handler",
-		"unmapped script-binding " .. sn .. "/oskn-handler",
-	}
-	for _, key in ipairs(toggle_keys) do
-		table.insert(lines, key .. " script-binding " .. sn .. "/input_test_toggle") -- 关联激活的快捷指令
-	end
-	return table.concat(lines, "\n")
-end
-local function oskn_activate()
-	mp.add_key_binding(nil, "oskn-handler", oskn_on_key,
-		{complex = true, repeatable = true})
-
-	mp.input_define_section(oskn_section, oskn_build_section(), "force")
-	mp.input_enable_section(oskn_section, "exclusive")
-
-	local toggle_keys = oskn_find_toggle_keys()
-	local exit_text = "ESC"
-	if #toggle_keys > 0 then
-		exit_text = table.concat(toggle_keys, " / ") .. " / ESC"
-	end
-	oskn_hint = "{\\rDefault\\an1\\fs58\\blur1\\bord2\\shad0\\1c&HFFFFFF&\\3c&H000000&}按键测试模式 (" .. exit_text .. " 退出)"
-	oskn_overlay.data = oskn_hint
-	oskn_overlay:update()
-end
-local function oskn_toggle()
-	oskn_active = not oskn_active
-	if oskn_active then
-		oskn_activate()
-	else
-		oskn_deactivate()
-	end
-end
-
-
-local function mark_aid_check()
-	if not mark_aid_reg then return end
-	if marked_aid_A ~= nil or marked_aid_B ~= nil then
-		mp.command("no-osd set lavfi-complex \"\"")
-		merged_aid = false
-		marked_aid_A, marked_aid_B = nil, nil
-		mp.osd_message("[input_plus] " .. "已取消并轨和标记", 1)
-		mark_aid_reg = false
-	end
-	mp.msg.info("mark_aid_check 重置并轨和标记")
-end
-local function mark_aid_reset()
+function mark_aid_reset()
 	mp.command("no-osd set lavfi-complex \"\"")
 	merged_aid = false
 	marked_aid_A, marked_aid_B = nil, nil
@@ -641,7 +433,13 @@ local function mark_aid_reset()
 		mark_aid_reg = false
 	end
 end
-local function mark_aid_A()
+function mark_aid_check()
+	if marked_aid_A ~= nil or marked_aid_B ~= nil then
+		mark_aid_reset()
+	end
+	mp.msg.info("mark_aid_check 重置并轨和标记", 1)
+end
+function mark_aid_A()
 	marked_aid_A = mp.get_property_number("aid", 0)
 	if marked_aid_A == 0
 	then
@@ -657,7 +455,7 @@ local function mark_aid_A()
 		mark_aid_reg = true
 	end
 end
-local function mark_aid_B()
+function mark_aid_B()
 	marked_aid_B = mp.get_property_number("aid", 0)
 	if marked_aid_B == 0
 	then
@@ -673,7 +471,7 @@ local function mark_aid_B()
 		mark_aid_reg = true
 	end
 end
-local function mark_aid_merge()
+function mark_aid_merge()
 	if marked_aid_A == marked_aid_B or marked_aid_A == nil or marked_aid_B == nil
 	then
 		mp.osd_message("[input_plus] " .. "无效的AB音轨", 1)
@@ -684,7 +482,7 @@ local function mark_aid_merge()
 		merged_aid = true
 	end
 end
-local function mark_aid_fin()
+function mark_aid_fin()
 	if merged_aid then
 		mark_aid_reset()
 		mp.commandv("set", "aid", "auto")
@@ -702,12 +500,12 @@ local function mark_aid_fin()
 end
 
 
-local function draw_ostime()
+function draw_ostime()
 	local ostime = os.date("*t")
 	ostime_msg.data = ostime_style .. "\238\128\134 " .. string.format("%02d:%02d:%02d", ostime.hour, ostime.min, ostime.sec)
 	ostime_msg:update()
 end
-local function ostime_toggle()
+function ostime_toggle()
 	if ostime_showing then
 		ostime_timer:kill()
 		ostime_msg:remove()
@@ -717,7 +515,7 @@ local function ostime_toggle()
 		ostime_showing = true
 	end
 end
-local function ostime_display()
+function ostime_display()
 	if ostime_showing then
 		return
 	end
@@ -732,10 +530,10 @@ local function ostime_display()
 end
 
 
-local function update_osd()
+function update_osd()
 	osd_hack:update()
 end
-local function osd_hack_set(num, freq)
+function osd_hack_set(num, freq)
 	num = tonumber(num) or -1
 	if num ~= 0  and num ~= 1 then
 		return
@@ -778,7 +576,7 @@ local function osd_hack_set(num, freq)
 end
 
 
-local function scale_recal(pct)
+function scale_recal(pct)
 	local w_dp, h_dp = mp.get_property_number("display-width", 0), mp.get_property_number("display-height", 0)
 	local w_vf, h_vf = mp.get_property_number("dwidth", 0), mp.get_property_number("dheight", 0)
 	local scale_win = mp.get_property_number("current-window-scale", 0)
@@ -790,7 +588,7 @@ local function scale_recal(pct)
 	end
 	scale_target = tonumber(string.format("%.3f", math.sqrt((w_dp * h_dp * pct * 0.01) / (w_vf * h_vf)) / scale_shift))
 end
-local function window_mini(alt1, alt2)
+function window_mini(alt1, alt2)
 	mp.set_property_bool("fullscreen", false)
 	if alt1 then
 		mp.set_property_bool("border", false)
@@ -802,7 +600,7 @@ local function window_mini(alt1, alt2)
 		mp.set_property_bool("ontop", true)
 	end
 end
-local function pip_dummy(pct)
+function pip_dummy(pct)
 	if mp.get_property_native("idle-active") or not mp.get_property_native("vid") then
 		mp.msg.warn("pip_dummy 无法在当前状态使用")
 		return
@@ -811,19 +609,19 @@ local function pip_dummy(pct)
 	if scale_target == 0 then
 		return
 	end
-	window_mini(true, true)
+	window_mini(1, 2)
 	mp.msg.info("pip_dummy 已尝试应用")
 end
 
 
-local function show_playlist_shuffle()
+function show_playlist_shuffle()
 	mp.add_timeout(0.1, function()
 		local shuffle_msg = mp.command_native({"expand-text", "${playlist}"})
 		shuffling = false
 		mp.osd_message(shuffle_msg, 2)
 	end)
 end
-local function playlist_order(mode, re)
+function playlist_order(mode, re)
 	if shuffling then
 		mp.msg.info("playlist_order 已阻止高频洗牌")
 		return
@@ -867,30 +665,27 @@ local function playlist_order(mode, re)
 		end
 	end
 end
-local function playlist_random()
+function playlist_random()
 	local range = mp.get_property_number("playlist-count", 0)
-	if range <= 2 then
-		mp.msg.info("playlist_random 播放列表的条目数量未超过2")
-		return
-	end
 	local pos = mp.get_property_number("playlist-pos-1", 0)
 	local pos_nxt = math.random(1, range)
-	while pos_nxt == pos do
-		pos_nxt = math.random(1, range)
+	if range <=2 then
+		mp.msg.info("playlist_random 播放列表的条目数量未超过2")
+		return
+	else
+		while pos_nxt == pos do
+			pos_nxt = math.random(1, range)
+		end
+		mp.commandv("set", "playlist-pos-1", pos_nxt)
 	end
-	mp.commandv("set", "playlist-pos-1", pos_nxt)
 end
-local function playlist_tmp_save()
+function playlist_tmp_save()
 	local item_num = mp.get_property_number("playlist-count", 0)
 	if item_num == 0 then
 		mp.osd_message("[input_plus] " .. "播放列表中无文件", 1)
 		return
 	end
 	local file, err = io.open(save_path, "w")
-	if not file then
-		mp.osd_message("[input_plus] " .. "播放列表保存失败: " .. (err or ""), 1)
-		return
-	end
 	file:write("#EXTM3U\n\n")
 	local Nn = 0
 	while Nn < item_num do
@@ -902,7 +697,7 @@ local function playlist_tmp_save()
 	mp.msg.info("playlist_tmp_save 主设置文件夹/playlist_temp.mpl")
 	file:close()
 end
-local function playlist_tmp_load()
+function playlist_tmp_load()
 	mp.commandv("loadlist", save_path, "replace")
 	if mp.get_property_number("playlist-count", 0) == 0 then
 		mp.osd_message("[input_plus] " .. "临时播放列表加载失败", 1)
@@ -912,7 +707,7 @@ local function playlist_tmp_load()
 end
 
 
-local function quit_real()
+function quit_real()
 	if pre_quit then
 		mp.command("quit")
 	else
@@ -924,7 +719,7 @@ local function quit_real()
 		end)
 	end
 end
-local function quit_wait()
+function quit_wait()
 	if pre_quit then
 		pre_quit = false
 		return
@@ -944,7 +739,7 @@ end
 
 
 -- 另一种版本 https://github.com/mpv-player/mpv/issues/11589#issuecomment-1513535980
-local function acc_seeking(back, flag)
+function acc_seeking(back, flag)
 	seek_dur = seek_dur + seek_dur_step
 	if not back then
 		mp.command("seek " .. seek_dur .. " " .. flag)
@@ -952,7 +747,7 @@ local function acc_seeking(back, flag)
 		mp.command("seek -" .. seek_dur .. " " .. flag)
 	end
 end
-local function seek_acc(back, alt)
+function seek_acc(back, alt)
 	local function seek_acc_sub(flag_complex)
 		local evt = flag_complex.event
 		if evt == "up" then
@@ -969,7 +764,7 @@ local function seek_acc(back, alt)
 end
 
 
-local function sids_sec_swap()
+function sids_sec_swap()
 	local sid_main = mp.get_property_number("sid", 0)
 	local sid_sec = mp.get_property_number("secondary-sid", 0)
 	if sid_main == 0 and sid_sec == 0 then
@@ -982,7 +777,7 @@ local function sids_sec_swap()
 end
 
 
-local function speed_auto(num, any)
+function speed_auto(num, any)
 	if any then
 		num = spd_target
 	end
@@ -999,7 +794,7 @@ local function speed_auto(num, any)
 	return speed_auto_sub
 end
 
-local function speed_recover()
+function speed_recover()
 	if mp.get_property_number("speed") ~= 1 then
 		bak_speed = mp.get_property_number("speed")
 		mp.command("set speed 1")
@@ -1010,7 +805,7 @@ local function speed_recover()
 		mp.command("set speed " .. bak_speed)
 	end
 end
-local function speed_scale(rat, fact)
+function speed_scale(rat, fact)
 	local spd_scale, spd_delta = nil, nil
 	for _, i in ipairs({fact, fact-1, fact+1}) do
 		spd_scale = rat * i / math.floor(i * rat + 0.5)
@@ -1024,7 +819,7 @@ local function speed_scale(rat, fact)
 		end
 	end
 end
-local function speed_adaptive()
+function speed_adaptive()
 	local fps_raw = mp.get_property_number("container-fps", 0)
 	local fps_vf = mp.get_property_number("estimated-vf-fps", 0)
 	local fps_dp = mp.get_property_number("display-fps", 0)
@@ -1034,19 +829,19 @@ local function speed_adaptive()
 		return
 	end
 	for i = 1, spd_iters_max do
-		local spd_result = speed_scale(fps_dp / fps_raw, i)
-		if spd_result then
-			if math.abs(spd_result - spd_cur) < 0.0001 then
+		local spd_target = speed_scale(fps_dp / fps_raw, i)
+		if spd_target then
+			if math.abs(spd_target - spd_cur) < 0.0001 then
 				break
 			else
-				mp.set_property("speed", spd_result)
-				mp.msg.info("speed_sync_toggle 设定当前速度为" .. spd_result)
+				mp.set_property("speed", spd_target)
+				mp.msg.info("speed_sync_toggle 设定当前速度为" .. spd_target)
 				break
 			end
 		end
 	end
 end
-local function speed_sync_toggle()
+function speed_sync_toggle()
 	spd_adapt = not spd_adapt
 	if spd_adapt then
 		speed_adaptive()
@@ -1061,7 +856,7 @@ local function speed_sync_toggle()
 end
 
 
-local function stats_cycle(num_init, num_end)
+function stats_cycle(num_init, num_end)
 	if num_init < 0 or num_init > 5 then
 		num_init = 1
 	end
@@ -1079,7 +874,7 @@ local function stats_cycle(num_init, num_end)
 end
 
 
-local function track_seek(id, num)
+function track_seek(id, num)
 	mp.command("add " .. id .. " " .. num)
 	if mp.get_property_number(id, 0) == 0 then
 		mp.command("add " .. id .. " " .. num)
@@ -1090,7 +885,7 @@ local function track_seek(id, num)
 end
 
 
-local function track_refresh(id)
+function track_refresh(id)
 	local current_id = mp.get_property_number(id, 0)
 	if current_id == 0 then
 		mp.msg.warn("track_refresh 当前" .. id .. "无效")
@@ -1102,14 +897,14 @@ end
 
 
 -- 另一种实现 https://github.com/mpv-player/mpv/pull/11444#issuecomment-1469229943
-local function volume2db(vol)
+function volume2db(vol)
 	return 60.0 * math.log(vol / 100.0) / math.log(10.0)
 end
 -- https://github.com/mpv-player/mpv/blob/051ba909b4107240d643e4793efa2ceb714fd1b4/player/audio.c#L175
-local function db2volume(db)
+function db2volume(db)
 	return math.exp(math.log(10.0) * (db / 60.0 + 2))
 end
-local function volume_add(diff)
+function volume_add(diff)
 	local gain = round(volume2db(mp.get_property_number("volume"))) + diff
 	local cap = mp.get_property_number("volume-max")
 	if db2volume(gain) > cap then
@@ -1122,7 +917,7 @@ local function volume_add(diff)
 end
 
 
-local function prop_hold(prop)
+function prop_hold(prop)
 	local function prop_auto(flag_complex)
 		local evt = flag_complex.event
 		if evt == "down" then
@@ -1138,7 +933,7 @@ local function prop_hold(prop)
 end
 
 
-local function update_shader_param(prefix, shader, param, val, def, min, max)
+function update_shader_param(prefix, shader, param, val, def, min, max)
 
 	if prefix == "set" then
 		if shader == "_all_" then
@@ -1166,7 +961,7 @@ local function update_shader_param(prefix, shader, param, val, def, min, max)
 		end
 		min = tonumber(min) or -10000
 		max = tonumber(max) or 10000
-		local val_nxt = val_cur + val
+		val_nxt = val_cur + val
 		if val_nxt > max then
 			val_nxt = max
 		elseif val_nxt < min then
@@ -1188,7 +983,7 @@ end
 -- 特殊
 --
 
-local function update_var(var, val)
+function update_var(var, val)
 	local msg_info_pre = "[input_plus] "
 	local msg_info = "内部变量更新"
 
@@ -1215,7 +1010,7 @@ local function update_var(var, val)
 	end
 end
 
-local function lazy_helper(link)
+function lazy_helper(link)
 	local param = ""
 	if plat == "windows" then
 		param = 'no-osd run cmd /c start "" "' .. link .. '"'
@@ -1228,7 +1023,7 @@ local function lazy_helper(link)
 	end
 	return param
 end
-local function lazy_helper_main(index)
+function lazy_helper_main(index)
 	index = tonumber(index)
 	local cmd = ""
 
@@ -1281,8 +1076,6 @@ mp.add_key_binding(nil, "import_append_aid", import_append_aid)
 mp.add_key_binding(nil, "import_append_sid", import_append_sid)
 
 mp.add_key_binding(nil, "info_toggle", info_toggle)
-
-mp.add_key_binding(nil, "input_test_toggle", oskn_toggle)
 
 mp.add_key_binding(nil, "mark_aid_A", mark_aid_A)
 mp.add_key_binding(nil, "mark_aid_B", mark_aid_B)

@@ -1,9 +1,21 @@
-*.bat linguist-language=Batchfile
-*.glsl linguist-language=GLSL
-*.hook linguist-language=GLSL
-*.html linguist-language=HTML
-*.conf linguist-language=INI
-*.lua linguist-language=Lua
-*.md linguist-language=Markdown
-*.vpy linguist-language=Python
-*.spec linguist-language=Python
+* text=auto
+
+*.conf text eol=lf
+*.lua text eol=lf
+*.vpy text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.json text eol=lf
+*.glsl text eol=lf
+*.hook text eol=lf
+
+*.bat text eol=crlf
+
+*.dll binary
+*.exe binary
+*.pyd binary
+*.zip binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.pdf binary
