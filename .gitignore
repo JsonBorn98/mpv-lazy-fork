@@ -1,5 +1,6 @@
 # Mutable runtime state
 /portable_config/_cache/
+__pycache__/
 /portable_config/saved-props.json
 /portable_config.original/
 /install.json
