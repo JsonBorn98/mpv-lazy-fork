@@ -7,7 +7,7 @@
 
 ## 项目概览
 
-这是一个 **Windows 平台下的个人 mpv 便携包自动部署仓库**（`JsonBorn98/mpv-lazy`），不是常规意义上的源码仓库。
+这是一个 **Windows 平台下的个人 mpv 便携包自动部署仓库**（`JsonBorn98/mpv-lazy-fork`），不是常规意义上的源码仓库。
 
 - **核心目标**：把“作者自己的 mpv 配置、VapourSynth 模型资源和部署脚本”稳定迁移到任意一台 Windows 电脑。
 - **上游基础**：基于 `hooke007/mpv_PlayKit` 和 `mpv-player/mpv` 的预构建二进制发行版。
@@ -98,7 +98,7 @@
 .\bootstrap.ps1 -ScoopApp mpv
 ```
 
-默认从 `https://github.com/JsonBorn98/mpv-lazy.git` 拉取最新配置。也可叠加手动下载的 `vsNV` 附加包：
+默认从 `https://github.com/JsonBorn98/mpv-lazy-fork.git` 拉取最新配置。也可叠加手动下载的 `vsNV` 附加包：
 
 ```powershell
 .\bootstrap.ps1 -ScoopApp mpv -AddonArchive C:\Downloads\mpv-lazy-vsNV.7z

@@ -261,6 +261,37 @@ function Assert-ManifestValid {
             }
         }
     }
+
+    if ($Manifest.PSObject.Properties.Name -contains 'dependencyBundles') {
+        foreach ($bundle in @($Manifest.dependencyBundles)) {
+            foreach ($field in @('id', 'kind', 'default')) {
+                if (-not ($bundle.PSObject.Properties.Name -contains $field)) {
+                    throw "Dependency bundle entry is missing required field '$field' in manifest: $ManifestPath"
+                }
+            }
+
+            $supportedBundleKinds = @('sourceLayer', 'addon', 'package')
+            if ($supportedBundleKinds -notcontains [string]$bundle.kind) {
+                throw "Unsupported dependency bundle kind '$($bundle.kind)' in manifest: $ManifestPath"
+            }
+
+            if ([string]::IsNullOrWhiteSpace([string]$bundle.id)) {
+                throw "Dependency bundle id cannot be empty: $ManifestPath"
+            }
+
+            if ($bundle.kind -eq 'sourceLayer' -and -not ($bundle.PSObject.Properties.Name -contains 'sourceLayerId')) {
+                throw "Dependency bundle '$($bundle.id)' is missing sourceLayerId in manifest: $ManifestPath"
+            }
+
+            if ($bundle.kind -eq 'addon' -and -not ($bundle.PSObject.Properties.Name -contains 'addonId')) {
+                throw "Dependency bundle '$($bundle.id)' is missing addonId in manifest: $ManifestPath"
+            }
+
+            if ($bundle.kind -eq 'package' -and -not ($bundle.PSObject.Properties.Name -contains 'packageId')) {
+                throw "Dependency bundle '$($bundle.id)' is missing packageId in manifest: $ManifestPath"
+            }
+        }
+    }
 }
 
 function Get-ManifestPackage {

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "defaultPackage": "playkit-20260210-standard",
   "packages": [
     {
@@ -46,6 +46,22 @@
       "releasePageUrl": "https://github.com/hooke007/mpv_PlayKit/releases/tag/20260210",
       "downloadPageUrl": "https://1drv.ms/u/s%21Amu3TH7_M0USmluOkP5YX_puVBXT?e=XlWLFk",
       "fileNameHint": "*vsNV*"
+    }
+  ],
+  "dependencyBundles": [
+    {
+      "id": "models",
+      "kind": "sourceLayer",
+      "sourceLayerId": "models",
+      "default": true,
+      "notes": "同步仓库中跟踪的模型文件，适用于现有运行目录的缺失修复。"
+    },
+    {
+      "id": "vsnv-addon",
+      "kind": "addon",
+      "addonId": "playkit-20260210-vsnv",
+      "default": false,
+      "notes": "可选的 upstream CUDA/NV 滤镜补充包；如有直链可自动补齐。"
     }
   ],
   "sourceLayers": [

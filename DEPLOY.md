@@ -24,14 +24,14 @@
 
 上面这条命令现在会默认从你的 GitHub 仓库拉最新配置：
 
-- `https://github.com/JsonBorn98/mpv-lazy.git`
+- `https://github.com/JsonBorn98/mpv-lazy-fork.git`
 
 如果你希望显式写出来，也可以这样运行：
 
 ```powershell
 .\bootstrap.ps1 `
   -ScoopApp mpv `
-  -ConfigRepoUrl https://github.com/JsonBorn98/mpv-lazy.git
+  -ConfigRepoUrl https://github.com/JsonBorn98/mpv-lazy-fork.git
 ```
 
 如果你的 `scoop` 包名不是 `mpv`，就把 `-ScoopApp` 换成你自己的包名。  
@@ -57,7 +57,7 @@
 ```powershell
 .\bootstrap.ps1 `
   -ScoopApp mpv `
-  -ConfigRepoUrl https://github.com/JsonBorn98/mpv-lazy.git `
+  -ConfigRepoUrl https://github.com/JsonBorn98/mpv-lazy-fork.git `
   -AddonArchive C:\Downloads\mpv-lazy-vsNV.7z
 ```
 
@@ -66,7 +66,7 @@
 ```powershell
 .\bootstrap.ps1 `
   -ScoopApp mpv `
-  -ConfigRepoUrl https://github.com/JsonBorn98/mpv-lazy.git `
+  -ConfigRepoUrl https://github.com/JsonBorn98/mpv-lazy-fork.git `
   -AddonUrl https://example.invalid/mpv-lazy-vsNV.7z `
   -NoChecksum
 ```
@@ -143,6 +143,16 @@
 - `portable_config/saved-props.json`
 - `vs-plugins/models/**/*.engine`
 - `vs-plugins/models/**/*.engine.cache`
+
+## 修复依赖
+
+如果目标目录已经有运行时，但缺少某些模型或可选滤镜补丁，可以单独跑修复动作：
+
+```powershell
+.\deploy.ps1 -Action Repair -TargetDir C:\Path\To\Mpv
+```
+
+这个动作现在走 `deploy/modules/dependency-sync/`，默认会补仓库里跟踪的模型层；如果你再传 `-DependencyBundleIds` 或 `-AddonIds`，也可以继续补可选依赖。
 
 ## 回滚
 

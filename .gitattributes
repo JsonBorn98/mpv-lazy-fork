@@ -9,6 +9,7 @@
 *.glsl text eol=lf
 *.hook text eol=lf
 *.ps1 text eol=lf
+*.psm1 text eol=lf
 
 *.bat text eol=crlf
 

@@ -1,7 +1,7 @@
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Install', 'Update', 'ClearCache', 'Rollback', 'Status')]
+    [ValidateSet('Install', 'Update', 'Repair', 'ClearCache', 'Rollback', 'Status')]
     [string]$Action,
     [Parameter(Mandatory = $true)]
     [string]$TargetDir,
@@ -14,13 +14,22 @@ param(
     [string]$ResolvedPackageRepo,
     [string]$ResolvedPackageTag,
     [string]$ResolvedPackageVariant,
-    [string]$ResolvedSourceType
+    [string]$ResolvedSourceType,
+    [string[]]$DependencyBundleIds,
+    [string[]]$AddonIds,
+    [string[]]$AddonArchive,
+    [string[]]$AddonDirectory,
+    [string[]]$AddonUrl,
+    [string]$DownloadCacheDir,
+    [switch]$Force,
+    [switch]$NoChecksum
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path -Path $PSScriptRoot -ChildPath 'deploy\DeploySupport.ps1')
+Import-Module -Force (Join-Path -Path $PSScriptRoot -ChildPath 'deploy\modules\dependency-sync\DependencySync.psm1')
 
 function Assert-TargetDirIsSafe {
     param(
@@ -163,6 +172,7 @@ function Get-StatusObject {
         BackupRoot      = Get-BackupRoot -TargetDir $fullTarget
         Backups         = @($backups | ForEach-Object { $_.Name })
         CacheRules      = @($Manifest.cacheRules | ForEach-Object { [string]$_ })
+        DependencyBundles = if ($Manifest.PSObject.Properties.Name -contains 'dependencyBundles') { @($Manifest.dependencyBundles | ForEach-Object { [string]$_.id }) } else { @() }
         ManagedFileCount = if ($state -and $state.managedFiles) { @($state.managedFiles).Count } else { 0 }
     }
 }
@@ -336,6 +346,23 @@ switch ($Action) {
     }
     'Update' {
         Invoke-InstallOrUpdate -Mode 'Update' -ConfigSourceRoot $configSourceRoot -TargetPath $targetFullPath -ManifestFilePath $manifestFullPath -Manifest $manifest -OverlayRoots $OverlayDirectories
+    }
+    'Repair' {
+        if ($PSCmdlet.ShouldProcess($targetFullPath, 'Repair dependency bundles')) {
+            Invoke-DependencySync `
+                -Mode Repair `
+                -Manifest $manifest `
+                -SourceRoot $configSourceRoot `
+                -TargetDir $targetFullPath `
+                -DependencyBundleIds $DependencyBundleIds `
+                -AddonIds $AddonIds `
+                -AddonArchive $AddonArchive `
+                -AddonDirectory $AddonDirectory `
+                -AddonUrl $AddonUrl `
+                -DownloadCacheDir $DownloadCacheDir `
+                -Force:$Force `
+                -NoChecksum:$NoChecksum
+        }
     }
     'ClearCache' {
         if ($PSCmdlet.ShouldProcess($targetFullPath, 'Clear runtime cache')) {

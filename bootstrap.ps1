@@ -3,7 +3,7 @@ param(
     [string]$TargetDir,
     [string]$ScoopApp,
     [string]$ManifestPath = 'deploy/manifest.json',
-    [string]$ConfigRepoUrl = 'https://github.com/JsonBorn98/mpv-lazy.git',
+    [string]$ConfigRepoUrl = 'https://github.com/JsonBorn98/mpv-lazy-fork.git',
     [string]$ConfigRef = 'main',
     [string]$ConfigCheckoutDir,
     [string]$PackageId,
@@ -23,6 +23,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path -Path $PSScriptRoot -ChildPath 'deploy\DeploySupport.ps1')
+Import-Module -Force (Join-Path -Path $PSScriptRoot -ChildPath 'deploy\modules\dependency-sync\DependencySync.psm1')
 
 function Get-DefaultCachePath {
     param(
@@ -349,15 +350,27 @@ $scriptRepoRoot = Resolve-AbsolutePath -Path $PSScriptRoot
 $configSourceRoot = Resolve-ConfigSourceRoot -RepositoryUrl $ConfigRepoUrl -RepositoryRef $ConfigRef -CheckoutDir $ConfigCheckoutDir -FallbackRoot $scriptRepoRoot -ResetCheckout:$Force
 $manifestFullPath = Resolve-AbsolutePath -Path $ManifestPath -BasePath $configSourceRoot
 $manifest = Get-Manifest -ManifestPath $manifestFullPath
-$effectiveDownloadCacheDir = if ([string]::IsNullOrWhiteSpace($DownloadCacheDir)) { Get-DefaultCachePath -LeafName 'downloads' } else { Resolve-AbsolutePath -Path $DownloadCacheDir }
 $targetRuntimeRoot = Resolve-TargetRuntimeRoot -ExplicitTargetDir $TargetDir -ResolvedScoopApp $ScoopApp
-$overlayRoots = Resolve-AddonOverlayRoots -Manifest $manifest -SelectedAddonIds $AddonIds -ExplicitAddonArchives $AddonArchive -ExplicitAddonDirectories $AddonDirectory -ExplicitAddonUrls $AddonUrl -EffectiveDownloadCacheDir $effectiveDownloadCacheDir -SkipChecksum:$NoChecksum
+$dependencyPlan = Invoke-DependencySync `
+    -Mode Resolve `
+    -Manifest $manifest `
+    -PackageId $PackageId `
+    -BaseArchive $BaseArchive `
+    -BaseDirectory $BaseDirectory `
+    -BaseUrl $BaseUrl `
+    -AddonIds $AddonIds `
+    -AddonArchive $AddonArchive `
+    -AddonDirectory $AddonDirectory `
+    -AddonUrl $AddonUrl `
+    -DownloadCacheDir $DownloadCacheDir `
+    -NoChecksum:$NoChecksum
+$overlayRoots = @($dependencyPlan.OverlayRoots)
 
 $deployScript = Join-Path -Path $scriptRepoRoot -ChildPath 'deploy.ps1'
-$usesBasePackageFlow = -not [string]::IsNullOrWhiteSpace($BaseArchive) -or -not [string]::IsNullOrWhiteSpace($BaseDirectory) -or -not [string]::IsNullOrWhiteSpace($BaseUrl)
+$usesBasePackageFlow = $null -ne $dependencyPlan.BasePackage
 
 if ($usesBasePackageFlow) {
-    $resolvedBase = Resolve-BasePackageRoot -Manifest $manifest -SelectedPackageId $PackageId -ExplicitBaseArchive $BaseArchive -ExplicitBaseDirectory $BaseDirectory -ExplicitBaseUrl $BaseUrl -EffectiveDownloadCacheDir $effectiveDownloadCacheDir -SkipChecksum:$NoChecksum
+    $resolvedBase = $dependencyPlan.BasePackage
     if ([string]$resolvedBase.Package.variant -match '^(?i)noVS$') {
         Write-Warning "The selected base package is noVS. Your tracked VS scripts and models will need an additional VS-capable runtime or add-on pack to work."
     }

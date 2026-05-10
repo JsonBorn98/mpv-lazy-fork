@@ -1,59 +1,48 @@
-# JsonBorn98 的个人 mpv 自动部署仓库
+# JsonBorn98 的 mpv-lazy 个人 fork
 
-这个仓库不是上游 `mpv-lazy` 的完整运行时镜像，而是我自己的 `mpv` 配置、模型资源和部署脚本仓库。
+这是基于 [hooke007/mpv_PlayKit](https://github.com/hooke007/mpv_PlayKit) 的个人 fork，用来维护我自己的 Windows mpv 便携配置、VapourSynth 滤镜预设、模型资源和部署脚本。
 
-它的目标很直接：
+这个仓库的目标不是重新整理一份通用懒人包，而是把“上游懒人包运行时 + 我的配置偏好 + 我的滤镜/模型依赖”稳定迁移到任意一台 Windows 电脑。
 
-- 用 `scoop` 管理 `mpv` / `mpv-lazy` 本体更新
-- 用这个仓库同步我的个人 `portable_config`
-- 保留我实际会用到的 `vs-plugins/models`
-- 避免把 `_cache`、`saved-props.json`、`.engine`、`.engine.cache` 这类运行时产物带进部署资产
+旧仓库 [JsonBorn98/mpv-lazy](https://github.com/JsonBorn98/mpv-lazy) 保留为 legacy 参考；新的主仓库默认使用：
 
-## 这个仓库包含什么
+- `https://github.com/JsonBorn98/mpv-lazy-fork.git`
 
-- `portable_config/`
-  个人配置层，已经纳入版本管理
-- `vs-plugins/models/`
-  模型资源层，保留模型本体，排除运行时编译缓存
-- `bootstrap.ps1`
-  新电脑或新运行目录的入口脚本
-- `deploy.ps1`
-  日常更新、清缓存、回滚入口
-- `deploy/manifest.json`
-  部署清单，记录默认基础包、附加包和分层同步规则
+## 分层模型
+
+- 上游运行时层：来自 `hooke007/mpv_PlayKit` 或 Scoop 安装目录。
+- 依赖同步层：`deploy/modules/dependency-sync/`，负责补齐缺失的模型、滤镜附加包和可下载依赖。
+- 个人配置层：`portable_config/`，负责 mpv 配置、键位、脚本参数、shader 和 VS 预设。
+- 运行时缓存层：`portable_config/_cache`、`.engine`、`.engine.cache` 等本地产物，不进入同步。
 
 ## 推荐用法
 
-如果本机已经用 `scoop` 安装好了 `mpv`，直接运行：
+如果本机已经用 Scoop 装好了 mpv：
 
 ```powershell
 .\bootstrap.ps1 -ScoopApp mpv
 ```
 
-默认会从这个仓库拉最新配置：
+这条命令会从个人 fork 拉取配置，先解析依赖，再把个人配置层叠加到目标运行目录。
 
-- `https://github.com/JsonBorn98/mpv-lazy.git`
-
-如果我已经手动下载了 `vsNV` 附加包，也可以一起叠加：
+对已经存在的运行目录，日常更新用：
 
 ```powershell
-.\bootstrap.ps1 `
-  -ScoopApp mpv `
-  -AddonArchive C:\Downloads\mpv-lazy-vsNV.7z
+.\deploy.ps1 -Action Update -TargetDir C:\Path\To\Mpv
 ```
 
-## 日常维护
+如果只想补齐缺失模型或可选依赖，不做整包更新：
 
-- 首次部署、Scoop 工作流、附加包、缓存清理、回滚
-  见 [DEPLOY.md](DEPLOY.md)
-- 想看原本上游风格的说明文案
-  见 [README.upstream.MD](README.upstream.MD)
+```powershell
+.\deploy.ps1 -Action Repair -TargetDir C:\Path\To\Mpv
+```
+
+更完整的部署、附加包、缓存清理和回滚说明见 [DEPLOY.md](DEPLOY.md)。
 
 ## 与上游的关系
 
-这个仓库基于这些上游内容做个人化维护：
+- `upstream`：`hooke007/mpv_PlayKit`
+- `origin`：`JsonBorn98/mpv-lazy-fork`
+- `legacy`：`JsonBorn98/mpv-lazy`
 
-- [hooke007/mpv_PlayKit](https://github.com/hooke007/mpv_PlayKit)
-- [mpv-player/mpv](https://github.com/mpv-player/mpv)
-
-这里的重点不是继续整理一份通用懒人包说明，而是把“我自己的配置如何稳定迁移到另一台 Windows 电脑”这件事做顺。
+后续同步上游时优先 merge 上游稳定节点，再选择性保留个人配置行为。上游原始说明保留在 [README.upstream.MD](README.upstream.MD)。
