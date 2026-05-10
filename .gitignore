@@ -5,6 +5,7 @@
 /install.json
 /manifest.json
 /*.log
+/log/
 /desktop/
 /backups/
 

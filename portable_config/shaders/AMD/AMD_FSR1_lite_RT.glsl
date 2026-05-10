@@ -114,29 +114,26 @@ vec4 hook() {
 	FSR_FLOAT2 dir = FSR_FLOAT2(0.0);
 	FSR_FLOAT len = FSR_FLOAT(0.0);
 
-	const bool deea = (target_size.x * target_size.y > HOOKED_size.x * HOOKED_size.y * 6.25);
-	if (!deea) {
-		FSR_FLOAT dc = lD - lC;
-		FSR_FLOAT cb = lC - lB;
-		FSR_FLOAT lenX = max(abs(dc), abs(cb));
-		lenX = APrxLoRcpF1(lenX);
-		FSR_FLOAT dirX = lD - lB;
-		lenX = ASatF1(abs(dirX) * lenX);
-		lenX *= lenX;
+	FSR_FLOAT dc = lD - lC;
+	FSR_FLOAT cb = lC - lB;
+	FSR_FLOAT lenX = max(abs(dc), abs(cb));
+	lenX = APrxLoRcpF1(lenX);
+	FSR_FLOAT dirX = lD - lB;
+	lenX = ASatF1(abs(dirX) * lenX);
+	lenX *= lenX;
 
-		FSR_FLOAT ec = lE - lC;
-		FSR_FLOAT ca = lC - lA;
-		FSR_FLOAT lenY = max(abs(ec), abs(ca));
-		lenY = APrxLoRcpF1(lenY);
-		FSR_FLOAT dirY = lE - lA;
-		lenY = ASatF1(abs(dirY) * lenY);
-		len = lenY * lenY + lenX;
-		dir = FSR_FLOAT2(dirX, dirY);
-	}
+	FSR_FLOAT ec = lE - lC;
+	FSR_FLOAT ca = lC - lA;
+	FSR_FLOAT lenY = max(abs(ec), abs(ca));
+	lenY = APrxLoRcpF1(lenY);
+	FSR_FLOAT dirY = lE - lA;
+	lenY = ASatF1(abs(dirY) * lenY);
+	len = lenY * lenY + lenX;
+	dir = FSR_FLOAT2(dirX, dirY);
 
 	FSR_FLOAT2 dir2 = dir * dir;
 	FSR_FLOAT dirR = dir2.x + dir2.y;
-	if (!deea && dirR < FSR_FLOAT(1.0 / 64.0)) {
+	if (dirR < FSR_FLOAT(1.0 / 64.0)) {
 		float alpha = HOOKED_tex(HOOKED_pos).a;
 		return vec4(contrast + sC * rcpL, alpha);
 	}
@@ -232,4 +229,3 @@ vec4 hook() {
 	return vec4(pix, alpha);
 
 }
-

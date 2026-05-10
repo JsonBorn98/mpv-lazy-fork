@@ -4,6 +4,7 @@
 import vapoursynth as vs
 from vapoursynth import core
 import k7sfunc as k7f
+from trt_shape_guard import ensure_trt_min_shape
 
 core.num_threads = k7f.vs_t_dft
 clip = video_in
@@ -38,6 +39,7 @@ H_Max = 2160
 Lk_Fmt = False
 
 clip = k7f.FMT_CTRL(clip, h_max=H_Pre, fmt_pix=1 if Lk_Fmt else 0)
+clip = ensure_trt_min_shape(clip)
 Res_Opt, Res_Max = _resolve_trt_shapes(clip, Res_Max)
 clip = k7f.UAI_NV_TRT(
     clip,

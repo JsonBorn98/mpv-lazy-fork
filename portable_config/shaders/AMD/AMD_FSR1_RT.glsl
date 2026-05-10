@@ -220,13 +220,10 @@ vec4 hook() {
 	FSR_FLOAT2 dir = FSR_FLOAT2(0.0);
 	FSR_FLOAT len = FSR_FLOAT(0.0);
 
-	const bool deea = (target_size.x * target_size.y > HOOKED_size.x * HOOKED_size.y * 6.25);
-	if (!deea) {
-		FsrEasuSetF(dir, len, pp, true, false, false, false, bL, eL, fL, gL, jL);
-		FsrEasuSetF(dir, len, pp, false, true, false, false, cL, fL, gL, hL, kL);
-		FsrEasuSetF(dir, len, pp, false, false, true, false, fL, iL, jL, kL, nL);
-		FsrEasuSetF(dir, len, pp, false, false, false, true, gL, jL, kL, lL, oL);
-	}
+	FsrEasuSetF(dir, len, pp, true, false, false, false, bL, eL, fL, gL, jL);
+	FsrEasuSetF(dir, len, pp, false, true, false, false, cL, fL, gL, hL, kL);
+	FsrEasuSetF(dir, len, pp, false, false, true, false, fL, iL, jL, kL, nL);
+	FsrEasuSetF(dir, len, pp, false, false, false, true, gL, jL, kL, lL, oL);
 
 	FSR_FLOAT2 dir2 = dir * dir;
 	FSR_FLOAT dirR = dir2.x + dir2.y;
@@ -276,7 +273,7 @@ vec4 hook() {
 //!DESC [AMD_FSR1_RT] (SDK v2.0.0) - RCAS (Robust Contrast-Adaptive Sharpening)
 //!WIDTH OUTPUT.w
 //!HEIGHT OUTPUT.h
-//!WHEN OUTPUT.w HOOKED.w 1.0 * > OUTPUT.h HOOKED.h 1.0 * > *
+//!WHEN OUTPUT.w HOOKED.w 1.0 * > OUTPUT.h HOOKED.h 1.0 * > * SHARP 4.0 < *
 
 #define FP16             1
 #define FSR_RCAS_LIMIT   (0.25 - (1.0 / 16.0))
@@ -374,4 +371,3 @@ vec4 hook() {
 	return vec4(pixR, pixG, pixB, alpha);
 
 }
-
